@@ -155,5 +155,12 @@
     "status": "published",
     "media_id": "18615640078071551",
     "published_at": "2026-11-30T21:45:08.746403+00:00"
+  },
+  "reel": {
+    "music": {
+      "audio_id": "624445130386044",
+      "title": "Lofi Love",
+      "artist": "Ella Joy Meir"
+    }
   }
 }
