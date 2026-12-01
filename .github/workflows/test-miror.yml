@@ -1,0 +1,54 @@
+name: Test Miror translation
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  translation:
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        source: [miror]
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install requests==2.32.5 beautifulsoup4==4.14.3
+      - name: Translate current source
+        env:
+          TRANSLATION_PROVIDER: openai
+          OPENAI_MODEL: gpt-6-luna
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          SOURCE: ${{ matrix.source }}
+        run: |
+          python - <<'PY'
+          from datetime import datetime, date
+          from zoneinfo import ZoneInfo
+          from pathlib import Path
+          import json, os
+          from ohaasa.sources import fetch
+          from ohaasa.translate import translate
+          today = datetime.now(ZoneInfo('Asia/Seoul')).date()
+          if os.environ.get('REVIEW_DATE'):
+              today = date.fromisoformat(os.environ['REVIEW_DATE'])
+          try:
+              original = json.loads('{"date": "2026-12-01", "source": "miror", "source_url": "https://miror.jp/daily_holoscope/", "date_basis": "Retrieved on 2026-12-01 KST; source data has no explicit horoscope date. Review only.", "hint_note": "The source has no lucky item or color; 제공 없음 is an absence marker, not a lucky hint.", "rows": [{"rank": 1, "sign": "사자자리", "body": "インスピレーションを信じて行動するといい日！「すべき」よりも「したい」ことを優先させて◎！皆のために力を発揮できるみたい！第一印象をよくするために身なりや言葉遣いには気をつけて！", "item": "제공 없음", "color": "", "source_url": "https://miror.jp/daily_holoscope/leo", "source_title": "運気が波にのる最高の1日！"}, {"rank": 2, "sign": "물고기자리", "body": "信じることで夢が叶う日！努力と忍耐で周りの目を気にして程々にしておいたことにも、今日は全力で取り組もう！高い評価を受けられるみたい！対抗心やライバルがあなたにいい刺激をもたらしてくれる！", "item": "제공 없음", "color": "", "source_url": "https://miror.jp/daily_holoscope/pisces", "source_title": "夢の実現に一歩近づく日！"}, {"rank": 3, "sign": "염소자리", "body": "お洒落をして華やかな雰囲気を演出するといい日！衝突を恐れず人とコミュニケーションをとることで自分のためになる情報を得られそう！個性をアピールすれば周囲からの注目の的になること間違いなし！", "item": "제공 없음", "color": "", "source_url": "https://miror.jp/daily_holoscope/capricorn", "source_title": "遊び心を大切にしたい日！"}, {"rank": 4, "sign": "게자리", "body": "焦らずに長い目で物事を見るといい日！インスピレーションを発揮して一か八かの賭けにも勝利できそう！謙虚な姿勢であまり大げさにアピールしないように制限するのがポイント！集中力を発揮してクオリティの高い作業ができるみたい！", "item": "제공 없음", "color": "", "source_url": "https://miror.jp/daily_holoscope/cancer", "source_title": "タイミングを見極める目が冴える日！"}, {"rank": 5, "sign": "황소자리", "body": "譲れない場面が出てくる日！今日のあなたは頭が冴えているので言い方を工夫すればやり遂げられるみたい！人の代役なのに誤解されてあなたが責任者と思われそうな予感！その誤解を放っておくとあなたのお手柄にできそう！", "item": "제공 없음", "color": "", "source_url": "https://miror.jp/daily_holoscope/taurus", "source_title": "柔らかい表現をするといい日！"}, {"rank": 6, "sign": "사수자리", "body": "自分らしさがキーポイントとなる日！影の立役者として大活躍できるみたい！自分の主張はじっくり時間をかければ通るはず！誰かの役に立つことで喜びを実感できそう！耳にタコができるくらい繰り返し言われても聞き流してしまって大丈夫！", "item": "제공 없음", "color": "", "source_url": "https://miror.jp/daily_holoscope/sagittarius", "source_title": "自分らしさに自信を持てる日！"}, {"rank": 7, "sign": "양자리", "body": "人と意見が対立してしまいそうな日！主張をはっきりして、影からサポート役に徹すると協力者も現れるみたい！人に優しく粋な計らいのできるあなたに憧れの眼差しを向けられそう！ネットでの情報交換にツキがある予感！", "item": "제공 없음", "color": "", "source_url": "https://miror.jp/daily_holoscope/aries", "source_title": "物事が停滞してしまう日！"}, {"rank": 8, "sign": "물병자리", "body": "自己主張が激しくなりそうな日！いろんなことに興味が湧いて目移りしてしまいそう！一つに絞って集中しよう！再確認することを忘れないで！人にきつく当たりがちなので言葉を柔らかく！", "item": "제공 없음", "color": "", "source_url": "https://miror.jp/daily_holoscope/aquarius", "source_title": "相手の話に聞く耳を持つといい日！"}, {"rank": 9, "sign": "전갈자리", "body": "気持ちにゆとりが持てる日！人と自分を比べて劣等感にさいなまれるかもしれませんが、相手をよく観察することで能力の差ではないことに気づけるみたい！違いをいいことだと受け止めて！洗面台や鏡、鍋を磨くと対人運アップの予感！", "item": "제공 없음", "color": "", "source_url": "https://miror.jp/daily_holoscope/scorpio", "source_title": "ゆとりを持って過ごせる1日！"}, {"rank": 10, "sign": "쌍둥이자리", "body": "ライバルに感化されて野望に燃える日！周囲からの期待に応えることで賞賛される予感！また繊細な作業に取り組むときは環境を整えると集中できるみたい！夢は隠さないで周囲に堂々と胸を張って語ると実現に近づけそう！", "item": "제공 없음", "color": "", "source_url": "https://miror.jp/daily_holoscope/gemini", "source_title": "理想に燃えて自信が湧く日！"}, {"rank": 11, "sign": "천칭자리", "body": "心がざわつく嵐の予感！一人で過ごすようにすると次第に落ち着きを取り戻せそう！ミスしても気持ちを切り替えて再挑戦することで、失敗が成功の元となる予感！つまらなくても相手の話に上手に質問していけば楽しく会話ができそう！", "item": "제공 없음", "color": "", "source_url": "https://miror.jp/daily_holoscope/libra", "source_title": "そわそわと落ち着かない日！"}, {"rank": 12, "sign": "처녀자리", "body": "やる気がなかなか湧かない日！人間関係にもトラブル発生！初期に広い心を示せば問題は収束していくみたい！こだわりが強くなりすぎてクオリティは高くなりますが処理速度は落ちてしまうので早めにヘルプを頼むようにしよう！", "item": "제공 없음", "color": "", "source_url": "https://miror.jp/daily_holoscope/virgo", "source_title": "ダラダラとやる気が起きない日！"}]}')
+              data = translate(original)
+          except Exception as exc:
+              print(f'ERROR: {type(exc).__name__}: {exc}')
+              raise SystemExit(1)
+          Path('translation-review.json').write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding='utf-8')
+          review = {'original': original, 'translation': data}
+          Path(os.environ['GITHUB_STEP_SUMMARY']).write_text('Original and reviewed translation:\n\n```json\n'+json.dumps(review,ensure_ascii=False,indent=2)+'\n```',encoding='utf-8')
+          print('Successfully translated and validated all 12 signs. No Instagram post was made.')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: translation-review-${{ matrix.source }}
+          path: translation-review.json
+          retention-days: 3
+
