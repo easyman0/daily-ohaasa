@@ -48,7 +48,7 @@ def translate(source):
     key = os.environ[key_name].strip()
     if not key or any(c.isspace() for c in key):
         raise ValueError('Translation API key contains invalid whitespace.')
-    model = (os.getenv('OPENAI_MODEL') or 'gpt-6.1-terra') if provider == 'openai' else (os.getenv('GEMINI_MODEL') or 'gemini-3.5-flash-lite')
+    model = (os.getenv('OPENAI_MODEL') or 'gpt-6-luna') if provider == 'openai' else (os.getenv('GEMINI_MODEL') or 'gemini-3.5-flash-lite')
     generate = _generate_openai if provider == 'openai' else _generate
     if not re.fullmatch(r'[a-zA-Z0-9.\-]+', model):
         raise ValueError('Invalid model name.')
@@ -59,6 +59,13 @@ Never invent advice, colors, objects or predictions.
 Do not infer gender: 気になる人 means 마음에 드는 사람, not 이성.
 Use warm everyday Korean: 前向き means 긍정적인, 身だしなみ means 옷차림,
 どっしり構えて means 마음의 여유를 가져요. Avoid awkward literal phrasing.
+한국어 독자에게 처음부터 한국어로 쓴 짧은 운세처럼 읽히게 쓰세요.
+일본어 어순이나 명사 중심 표현을 그대로 옮기지 말고 자연스러운 주어·서술어와 일상어를 쓰세요.
+의미 보존이 문장 미화보다 우선입니다. 시간·빈도·기한·조건·부정·가능성의 강도를 빠뜨리거나 바꾸지 마세요.
+こまめに=자주/틈틈이 (꼼꼼히만으로 대체 금지), 早めに=미리/일찍, 夕方までに=저녁까지.
+문맥상 같은 뜻일 때의 표현 예: 마치는 편이 안심이에요 → 미리 마쳐두면 마음이 편할 거예요.
+마음이 느슨해지면 → 방심하면, 완벽을 바라지 말고 → 완벽하려고 애쓰지 말고.
+예시 문장의 시간·조언·인과관계를 원문에 없는데 추가하지 마세요.
 Food glossary: リゾット = 리소토 (risotto, never 리조트), 和菓子 = 화과자.
 Condense only the supplied body into 2–3 short lines,
 each preferably <= 29 Korean characters. Preserve ALL predictions, advice, cautions, timing and conditions. Combine related clauses into three lines rather than dropping a detail. A line can be up to 45 Korean characters when necessary.
@@ -89,6 +96,13 @@ GOOD, ◎, ○, ♪, ♥ 등 원문의 기호는 제거하고 뜻을 한국어 �
 한국어로 다시 읽고 어색한 조사와 직역을 고치세요. 現状維持でも大丈夫=지금 상태를 유지하는 것만으로도 괜찮아요.
 フライドポテト=감자튀김, ミネラルウォーター=생수, マルシェ=장터, リサイクル店=중고 매장.
 원문의 가능성 표현을 확정적인 예언으로 바꾸지 마세요.
+검수는 두 번 하세요. 먼저 원문 각 절과 대조하여 시간·빈도·기한·조건·부정·가능성·조언이 모두 남아 있는지 확인하세요.
+특히 こまめに는 자주/틈틈이라는 빈도이므로 꼼꼼히로 바꾸지 마세요. 早めに와 夕方までにも 정확히 보존하세요.
+그다음 원문을 보지 않고 한국어만 읽으며 자연스러운 한국어 문장으로 다듬으세요.
+주어와 서술어가 어울리는지, 조사와 어순이 자연스러운지 확인하고 번역투·불필요한 명사화를 고치세요.
+예: 마치는 편이 안심이에요 → 미리 마쳐두면 마음이 편할 거예요; 마음이 느슨해지면 → 방심하면.
+예: 완벽을 바라지 말고 → 완벽하려고 애쓰지 말고; 가정이 사랑에 둘러싸여 → 집안에 따뜻한 사랑이 가득해.
+예시는 문맥상 의미가 같을 때만 참고하고, 원문에 없는 시간·감정·조언은 추가하지 마세요. 최종 문장은 부드러운 해요체로 완결하세요.
 Preserve rank/sign and return the same JSON rows schema with lines, item and color.
 Translate colors exactly; preserve empty colors. Return JSON only.
 ORIGINAL:\n''' + json.dumps(source, ensure_ascii=False) + '\nDRAFT:\n' + json.dumps(draft, ensure_ascii=False)
