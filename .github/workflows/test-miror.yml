@@ -32,6 +32,13 @@ jobs:
           import json, os
           from ohaasa.sources import fetch
           from ohaasa.translate import translate
+          import ohaasa.translate as translator
+          original_validator = translator.validate_translation
+          def capture_review(data, source):
+              review = {'original': source, 'translation': data}
+              Path(os.environ['GITHUB_STEP_SUMMARY']).write_text('Review candidate before layout validation:\n\n```json\n'+json.dumps(review,ensure_ascii=False,indent=2)+'\n```',encoding='utf-8')
+              return original_validator(data, source)
+          translator.validate_translation = capture_review
           today = datetime.now(ZoneInfo('Asia/Seoul')).date()
           if os.environ.get('REVIEW_DATE'):
               today = date.fromisoformat(os.environ['REVIEW_DATE'])
