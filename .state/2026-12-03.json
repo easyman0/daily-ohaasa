@@ -155,5 +155,12 @@
     "status": "published",
     "media_id": "18136683658774237",
     "published_at": "2026-12-02T22:36:57.694125+00:00"
+  },
+  "reel": {
+    "music": {
+      "audio_id": "1213218503365575",
+      "title": "Lofi Memoir",
+      "artist": "Adam Griffith"
+    }
   }
 }
