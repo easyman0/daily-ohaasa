@@ -2,9 +2,10 @@ name: Daily ohaasa
 
 on:
   schedule:
-    # UTC -> KST: daily 06:00–07:30, every 10 minutes (10 runs).
-    - cron: '0,10,20,30,40,50 21 * * *'
-    - cron: '0,10,20,30 22 * * *'
+    # UTC -> KST: daily 05:58–07:38, every 10 minutes (11 runs).
+    - cron: '58 20 * * *'
+    - cron: '8,18,28,38,48,58 21 * * *'
+    - cron: '8,18,28,38 22 * * *'
   workflow_dispatch:
     inputs:
       mode:
