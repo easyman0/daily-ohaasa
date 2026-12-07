@@ -171,6 +171,9 @@
   "story_image": "https://github.com/easyman0/daily-ohaasa/releases/download/daily-2026-12-08/story.jpg",
   "story": {
     "container": "17959181016290988",
-    "attempted": true
+    "attempted": true,
+    "status": "published",
+    "media_id": "18179898715455706",
+    "published_at": "2026-12-08T07:22:36.736753+09:00"
   }
 }
