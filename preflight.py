@@ -6,11 +6,12 @@ import os
 import urllib.request
 import urllib.error
 
+
 now=datetime.now(timezone(timedelta(hours=9)))
 needed=True
 if os.getenv('RUN_MODE')=='publish':
-    # Allow the final 07:30 scheduled run to start after a short queue delay.
-    if not 6 <= now.hour < 8:
+    # Keep scheduled publishing in the morning window; manual dispatches can run later.
+    if os.getenv('GITHUB_EVENT_NAME')=='schedule' and not 5 <= now.hour < 8:
         needed=False
     else:
         repo=os.environ['GITHUB_REPOSITORY']
