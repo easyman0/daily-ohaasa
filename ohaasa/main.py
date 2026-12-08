@@ -15,7 +15,9 @@ KST=ZoneInfo('Asia/Seoul')
 
 
 def publish_window(now):
-    # 06:00–07:30 scheduled starts; allow preparation to finish before 08:00.
+    # Scheduled jobs stay inside the morning window; manual dispatches may run later.
+    if os.getenv('GITHUB_EVENT_NAME') != 'schedule':
+        return True
     return time(6) <= now.astimezone(KST).time().replace(tzinfo=None) < time(8)
 
 
