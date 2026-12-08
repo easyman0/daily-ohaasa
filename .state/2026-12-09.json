@@ -154,5 +154,12 @@
     "status": "published",
     "media_id": "18114425297268732",
     "published_at": "2026-12-08T23:55:41.293302+00:00"
+  },
+  "reel": {
+    "music": {
+      "audio_id": "445556344868453",
+      "title": "Piano Dreams",
+      "artist": "Ella Joy Meir"
+    }
   }
 }
