@@ -10,8 +10,8 @@ import urllib.error
 now=datetime.now(timezone(timedelta(hours=9)))
 needed=True
 if os.getenv('RUN_MODE')=='publish':
-    # Keep scheduled publishing in the morning window; manual dispatches can run later.
-    if os.getenv('GITHUB_EVENT_NAME')=='schedule' and not 5 <= now.hour < 8:
+    # Do not skip runs based on clock time; use GitHub state for deduplication.
+    if os.getenv('SKIP_PUBLISH')=='true':
         needed=False
     else:
         repo=os.environ['GITHUB_REPOSITORY']
