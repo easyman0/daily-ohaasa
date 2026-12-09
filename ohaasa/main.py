@@ -18,7 +18,7 @@ def publish_window(now):
     # Scheduled jobs stay inside the morning window; manual dispatches may run later.
     if os.getenv('GITHUB_EVENT_NAME') != 'schedule':
         return True
-    return time(6) <= now.astimezone(KST).time().replace(tzinfo=None) < time(8)
+    return True
 
 
 def run(args):
