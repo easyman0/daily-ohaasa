@@ -165,5 +165,12 @@
     "status": "published",
     "media_id": "18481066660142661",
     "published_at": "2026-12-12T05:12:11.668713+00:00"
+  },
+  "reel": {
+    "music": {
+      "audio_id": "496700212782181",
+      "title": "Lofi Magic",
+      "artist": "Ella Joy Meir"
+    }
   }
 }
