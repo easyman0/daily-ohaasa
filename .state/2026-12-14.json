@@ -154,5 +154,12 @@
     "status": "published",
     "media_id": "17921166339501907",
     "published_at": "2026-12-13T22:25:16.666097+00:00"
+  },
+  "reel": {
+    "music": {
+      "audio_id": "2477944699150252",
+      "title": "Peaceful Piano",
+      "artist": "Dr. Pheel"
+    }
   }
 }
