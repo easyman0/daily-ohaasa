@@ -165,5 +165,12 @@
     "status": "published",
     "media_id": "18117645416611604",
     "published_at": "2026-12-13T09:00:45.478096+00:00"
+  },
+  "reel": {
+    "music": {
+      "audio_id": "771177030946350",
+      "title": "Piano Lullaby",
+      "artist": "Ella Joy Meir"
+    }
   }
 }
