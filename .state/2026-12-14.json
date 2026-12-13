@@ -162,6 +162,9 @@
       "artist": "Dr. Pheel"
     },
     "container": "17960005758290988",
-    "attempted": true
+    "attempted": true,
+    "status": "published",
+    "media_id": "18133582759888309",
+    "published_at": "2026-12-13T22:26:56.804993+00:00"
   }
 }
