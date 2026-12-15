@@ -29,7 +29,7 @@ def selected_track(day):
 
 def audio_configuration(track):
     # Source video is silent. A restrained level suits the horoscope cards.
-    return json.dumps({'audio_id': track['audio_id'], 'audio_volume': 35, 'video_volume': 1})
+    return json.dumps({'audio_id': track['audio_id'], 'audio_volume': 60, 'video_volume': 1})
 
 
 def prepare_audio_stream(path):

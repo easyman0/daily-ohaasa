@@ -51,7 +51,7 @@ class Music(unittest.TestCase):
         self.assertEqual(saved[0]['reel']['music'],TRACKS[2])
         config=json.loads(api.created[0]['audio_configuration'])
         self.assertEqual(config['audio_id'],TRACKS[2]['audio_id'])
-        self.assertEqual(config['audio_volume'],35)
+        self.assertEqual(config['audio_volume'],60)
         with patch.dict(os.environ, {'REEL_MUSIC':'false'}):
             with self.assertRaises(RuntimeError):publish_kind(api,state,'reel',lambda s:None)
         self.assertEqual(len(api.created),1)
