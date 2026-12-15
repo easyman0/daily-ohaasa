@@ -8,7 +8,7 @@ import os
 import re
 from urllib.parse import urlparse
 
-DEFAULT_QUERIES = ('upbeat', 'happy', 'pop', 'dance', 'funk')
+DEFAULT_QUERIES = ('upbeat', 'happy', 'pop', 'dance', 'funk', 'energetic', 'edm', 'party')
 
 
 def _safe(value):
@@ -28,6 +28,26 @@ def _preview(row):
     if parsed.scheme == 'https' and parsed.hostname in ('www.instagram.com', 'instagram.com'):
         return 'https://www.instagram.com' + parsed.path
     return ''
+
+
+def _verify(api, audio_id):
+    try:
+        response = api.session.get(api.base + '/' + audio_id,
+                                   params={'fields': 'id,title,display_artist,audio_type,duration_in_ms'},
+                                   timeout=(15, 60))
+    except Exception as exc:  # noqa: BLE001 - report, never abort the sweep
+        return {'ok': False, 'error': type(exc).__name__}
+    try:
+        payload = response.json()
+    except ValueError:
+        payload = {}
+    if not response.ok:
+        error = payload.get('error', {}) or {}
+        return {'ok': False, 'http': response.status_code,
+                'code': _safe(error.get('code')), 'message': _safe(error.get('message'))}
+    return {'ok': bool(payload.get('id')), 'http': response.status_code,
+            'title': _safe(payload.get('title')), 'artist': _safe(payload.get('display_artist')),
+            'audio_type': _safe(payload.get('audio_type'))}
 
 
 def run(api, queries=DEFAULT_QUERIES, limit=25):
@@ -59,26 +79,30 @@ def run(api, queries=DEFAULT_QUERIES, limit=25):
                            'duration_ms': row.get('duration_in_ms'),
                            'raw': {k: _safe(v) for k, v in row.items()}})
         report['results'].append({'query': query, 'total': len(rows), 'tracks': tracks})
-        summary.extend(['## ' + query + ' (' + str(len(rows)) + ' results, showing ' + str(len(tracks)) + ')',
-                        '|Title|Artist|Audio ID|Preview|', '|---|---|---|---|'])
-        for track in tracks:
-            summary.append('|' + '|'.join(track[k] for k in ('title', 'artist', 'audio_id', 'preview_link')) + '|')
         print('Search ' + query + ': ' + str(len(rows)) + ' results')
     seen = {}
     for group in report['results']:
         for track in group['tracks']:
             key = track['audio_id'] or track['title'] + '|' + track['artist']
-            seen.setdefault(key, {'track': track, 'queries': []})['queries'].append(group['query'])
+            entry = seen.setdefault(key, {'track': track, 'queries': []})
+            if group['query'] not in entry['queries']:
+                entry['queries'].append(group['query'])
+    report['unique_count'] = len(seen)
     report['duplicates'] = [{'audio_id': v['track']['audio_id'], 'title': v['track']['title'],
                              'artist': v['track']['artist'], 'queries': v['queries']}
                             for v in seen.values() if len(v['queries']) > 1]
     report['without_preview'] = [{'audio_id': v['track']['audio_id'], 'title': v['track']['title'],
                                   'artist': v['track']['artist'], 'queries': v['queries']}
                                  for v in seen.values() if not v['track']['preview_link']]
-    report['unique_count'] = len(seen)
+    verify = {}
+    for key, value in seen.items():
+        verify[value['track']['audio_id'] or key] = _verify(api, value['track']['audio_id'])
+    report['verify'] = verify
+    report['verify_failed'] = {k: v for k, v in verify.items() if not v.get('ok')}
     summary.extend(['', '## Summary', '- Unique tracks: ' + str(report['unique_count']),
                     '- Duplicates across keywords: ' + str(len(report['duplicates'])),
-                    '- Without Instagram preview link: ' + str(len(report['without_preview']))])
+                    '- Without Instagram preview link: ' + str(len(report['without_preview'])),
+                    '- Audio nodes not readable: ' + str(len(report['verify_failed']))])
     path = os.environ.get('GITHUB_STEP_SUMMARY')
     if path:
         with open(path, 'a', encoding='utf-8') as f:
