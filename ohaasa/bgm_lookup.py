@@ -7,7 +7,7 @@ import json
 import os
 import re
 
-QUERIES = ('하얀 그리움', '하얀그리움', 'Jingle Bells')
+QUERIES = ('하얀', '그리움', '김민종', '프로미스나인', '아이유', '밤편지')
 LIMIT = 25
 
 
