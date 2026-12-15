@@ -76,9 +76,6 @@ class Instagram:
         expected=os.getenv('IG_USERNAME') or 'daily_ohaasa'
         if me.get('username','').lower()!=expected.lower().lstrip('@'):
             raise ValueError('Connected Instagram account does not match @'+expected)
-        if os.getenv('GITHUB_WORKFLOW')=='Check reel music':
-            from . import bgm_compat
-            bgm_compat.run(self)
 
     def create(self,**data):
         return self.request('POST',self.user_id+'/media',data=data)['id']
