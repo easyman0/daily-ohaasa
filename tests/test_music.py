@@ -32,7 +32,7 @@ class Music(unittest.TestCase):
     def test_start_date_and_weekday_rotation(self):
         with patch.dict(os.environ, {'REEL_MUSIC': 'true'}):
             self.assertIsNone(selected_track('2026-11-17'))
-            self.assertEqual(selected_track('2026-11-18')['title'], 'Piano Dreams')
+            self.assertEqual(selected_track('2026-11-18')['title'], 'Jingle Bells')
             monday = date(2026, 11, 23)
             for i, track in enumerate(TRACKS):
                 self.assertEqual(selected_track(str(monday+timedelta(days=i))),track)
