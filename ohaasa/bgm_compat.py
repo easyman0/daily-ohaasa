@@ -8,7 +8,6 @@ source. No media_publish request is sent.
 import json
 import os
 
-from .github import GitHub
 from .music import audio_configuration
 
 CANDIDATES = (
@@ -19,6 +18,10 @@ CANDIDATES = (
     {'audio_id': '1938471246729354', 'title': 'Jingle Bells Disco (Instrumental)', 'artist': 'Oshi'},
 )
 SOURCE_DATE = '2026-12-15'
+# Public release asset of the last published reel; check-music.yml has no
+# GitHub token, so the URL is taken directly instead of reading .state.
+SOURCE_VIDEO = ('https://github.com/easyman0/daily-ohaasa/releases/download/'
+               'daily-2026-12-15/reel.mp4')
 
 
 def _safe(value):
@@ -30,13 +33,8 @@ def _safe(value):
 
 
 def run(api):
-    github = GitHub()
-    state, _ = github.read('.state/' + SOURCE_DATE + '.json')
-    if state.get('reel', {}).get('status') != 'published' or not state.get('video'):
-        print('COMPAT SKIPPED: no published reel in .state/' + SOURCE_DATE + '.json', flush=True)
-        return None
-    video = state['video']
-    print('COMPAT source video: .state/' + SOURCE_DATE + '.json', flush=True)
+    video = SOURCE_VIDEO
+    print('COMPAT source video: ' + SOURCE_DATE + ' published reel', flush=True)
     results = []
     for track in CANDIDATES:
         entry = dict(track, status='CREATED')
