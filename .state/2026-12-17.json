@@ -163,6 +163,9 @@
       "artist": "Brent Bourgeois"
     },
     "container": "17960387139290988",
-    "attempted": true
+    "attempted": true,
+    "status": "published",
+    "media_id": "18105062285404131",
+    "published_at": "2026-12-16T21:36:59.692874+00:00"
   }
 }
