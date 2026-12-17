@@ -153,5 +153,12 @@
     "status": "published",
     "media_id": "18143947624652484",
     "published_at": "2026-12-17T21:33:58.015192+00:00"
+  },
+  "reel": {
+    "music": {
+      "audio_id": "1872656819429080",
+      "title": "Jingle Bells",
+      "artist": "Brent Bourgeois"
+    }
   }
 }
