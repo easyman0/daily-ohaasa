@@ -5,7 +5,7 @@ import unittest
 import os
 from unittest.mock import patch, Mock
 
-from ohaasa.sources import parse_abc,parse_gogo,source_for,NotReady,SIGNS,JP
+from ohaasa.sources import parse_abc,parse_gogo,parse_gogo_fallback,fetch,source_for,NotReady,SIGNS,JP,GOGO,GOGO_FALLBACK
 from ohaasa.translate import validate_translation, translate, _generate, _generate_openai
 from ohaasa.instagram import publish_kind, active_token, Instagram
 from ohaasa.main import publish_window
@@ -21,6 +21,22 @@ def gogo_fixture():
     ranks=''.join(f'<a href="#s{i}"><img class="rank" src="images/rank-{i+1}.png"><span>{name}</span></a>' for i,name in enumerate(JP))
     details=''.join(f'<div id="s{i}"><div class="read-area"><p class="read">助言</p><span>ラッキーカラー</span>：青<br><span>幸運のカギ</span>：カフェ</div></div>' for i in range(12))
     return '<div class="rank-area"><p class="ttl-area">11月7日（Sat）の占い</p></div><ul class="rank-box">'+ranks+'</ul>'+details
+
+
+def gogo_fallback_fixture(day=date(2026,12,19)):
+    blocks=''.join(
+        f'<div class="neko-wrap"><div class="neko-header color-{i+1}">'
+        f'<div class="neko-rank-badge">{i+1}</div>'
+        f'<div class="neko-site-title">📺 &nbsp;{name}</div></div>'
+        f'<div class="neko-body nb-{i+1}"><div class="neko-main-card">'
+        f'<p class="neko-section-label">💬 コメント</p>'
+        f'<p class="neko-word">助言{i+1}</p></div>'
+        f'<div class="neko-lucky-row">'
+        f'<div class="neko-lucky-item"><span class="neko-lucky-label">🎨 ラッキーカラー</span>青</div>'
+        f'<div class="neko-lucky-item"><span class="neko-lucky-label">🗝 幸運のカギ</span>カフェ</div>'
+        f'</div></div></div>' for i,name in enumerate(JP))
+    return ('<div class="entry-card-info"><span><span class="fa fa-clock-o"></span>'
+            + day.strftime('%Y.%m.%d') + ' 05:12更新</span></div>' + blocks)
 
 
 class Sources(unittest.TestCase):
@@ -55,6 +71,43 @@ class Sources(unittest.TestCase):
 
     def test_gogo_missing_hint(self):
         with self.assertRaises(ValueError): parse_gogo(gogo_fixture().replace('幸運のカギ','changed'),date(2026,11,7))
+
+    def test_gogo_fallback_mirror_date_and_hints(self):
+        rows=parse_gogo_fallback(gogo_fallback_fixture(),date(2026,12,19))
+        self.assertEqual(len(rows),12)
+        self.assertEqual(rows[0]['rank'],1)
+        self.assertEqual(rows[0]['sign'],SIGNS[0])
+        self.assertEqual(rows[0]['body'],'助言1')
+        self.assertEqual(rows[0]['color'],'青')
+        self.assertEqual(rows[0]['item'],'カフェ')
+        self.assertEqual([r['rank'] for r in rows],list(range(1,13)))
+        with self.assertRaises(NotReady): parse_gogo_fallback(gogo_fallback_fixture(),date(2026,12,18))
+        with self.assertRaises(ValueError): parse_gogo_fallback(gogo_fallback_fixture().replace('幸運のカギ','changed'),date(2026,12,19))
+        with self.assertRaises(ValueError): parse_gogo_fallback(gogo_fallback_fixture().replace('コメント','changed'),date(2026,12,19))
+
+    def test_weekend_fetch_falls_back_when_official_is_blocked(self):
+        blocked=Mock(status_code=406,content=b'')
+        mirror=Mock(status_code=200,content=gogo_fallback_fixture().encode('utf-8'))
+        with patch('ohaasa.sources.requests.get',side_effect=[blocked,mirror]) as get:
+            result=fetch(date(2026,12,19))
+        self.assertEqual(result['source'],'gogo')
+        self.assertEqual(result['source_url'],GOGO_FALLBACK)
+        self.assertEqual(len(result['rows']),12)
+        self.assertEqual(result['rows'][0]['item'],'カフェ')
+        self.assertEqual([c.args[0] for c in get.call_args_list],[GOGO,GOGO_FALLBACK])
+
+    def test_weekend_fetch_prefers_official_when_available(self):
+        official=Mock(status_code=200,content=gogo_fixture().encode('utf-8'))
+        with patch('ohaasa.sources.requests.get',return_value=official) as get:
+            result=fetch(date(2026,11,7))
+        self.assertEqual(result['source_url'],GOGO)
+        self.assertEqual(len(result['rows']),12)
+        get.assert_called_once()
+
+    def test_weekend_fetch_fails_when_official_and_fallback_are_blocked(self):
+        blocked=Mock(status_code=406,content=b'')
+        with patch('ohaasa.sources.requests.get',side_effect=[blocked,blocked]):
+            with self.assertRaises(RuntimeError): fetch(date(2026,12,19))
 
     def test_translation_cannot_change_rank(self):
         source={'source':'ohaasa','rows':parse_abc(json.dumps(abc_fixture()),date(2026,11,6))}

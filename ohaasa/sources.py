@@ -7,6 +7,9 @@ from bs4 import BeautifulSoup
 
 ABC = 'https://www.asahi.co.jp/data/ohaasa2020/horoscope.json'
 GOGO = 'https://www.tv-asahi.co.jp/goodmorning/uranai/'
+# Some runners receive HTTP 406 from the official GoGo page; this mirror carries the same
+# テレビ朝日 ゴーゴー星占い content and is only used after the official URL fails.
+GOGO_FALLBACK = 'https://todays-cat.net/tv/tv-asahi/'
 SIGNS = ['양자리','황소자리','쌍둥이자리','게자리','사자자리','처녀자리',
          '천칭자리','전갈자리','사수자리','염소자리','물병자리','물고기자리']
 JP = ['おひつじ座','おうし座','ふたご座','かに座','しし座','おとめ座',
@@ -80,12 +83,72 @@ def parse_gogo(raw, day):
     return validate_rows(rows)
 
 
+def parse_gogo_fallback(raw, day):
+    soup = BeautifulSoup(raw, 'html.parser')
+    info = soup.select_one('.entry-card-info')
+    match = re.search(r'(\d{4})\.(\d{1,2})\.(\d{1,2})', info.get_text(' ', strip=True)) if info else None
+    if not match:
+        raise ValueError('GoGo fallback date missing; markup may have changed.')
+    if date(int(match[1]), int(match[2]), int(match[3])) != day:
+        raise NotReady('GoGo fallback has not updated to ' + str(day))
+    rows = []
+    for wrap in soup.select('.neko-wrap'):
+        badge = wrap.select_one('.neko-rank-badge')
+        title = wrap.select_one('.neko-site-title')
+        main = wrap.select_one('.neko-main-card')
+        word = main.select_one('.neko-word') if main else None
+        label = main.select_one('.neko-section-label') if main else None
+        if not badge or not title or not word or not word.get_text(strip=True) or not label or 'コメント' not in label.get_text():
+            raise ValueError('GoGo fallback detail missing.')
+        rank = badge.get_text(strip=True)
+        name = next((sign for sign in JP if sign in title.get_text()), None)
+        if not rank.isdigit() or name is None:
+            raise ValueError('Unknown GoGo fallback ranking entry.')
+        hints = {}
+        for item in wrap.select('.neko-lucky-item'):
+            parts = [p.strip() for p in item.get_text('|', strip=True).split('|') if p.strip()]
+            if len(parts) != 2:
+                raise ValueError('GoGo fallback lucky hint format changed.')
+            if 'ラッキーカラー' in parts[0]:
+                hints['color'] = parts[1]
+            elif '幸運のカギ' in parts[0]:
+                hints['item'] = parts[1]
+        if not hints.get('color') or not hints.get('item'):
+            raise ValueError('GoGo fallback lucky color/key missing.')
+        rows.append(dict(rank=int(rank), sign=SIGNS[JP.index(name)],
+                         body=word.get_text(strip=True), color=hints['color'], item=hints['item']))
+    return validate_rows(sorted(rows, key=lambda r: r['rank']))
+
+
+def _get(url):
+    return requests.get(url, timeout=(15, 45), headers={'User-Agent':'daily-ohaasa/1.0', 'Cache-Control':'no-cache'})
+
+
 def fetch(day, source=None):
     source = source or source_for(day)
-    url = ABC if source == 'ohaasa' else GOGO
-    r = requests.get(url, timeout=(15, 45), headers={'User-Agent':'daily-ohaasa/1.0', 'Cache-Control':'no-cache'})
+    if source == 'ohaasa':
+        url = ABC
+        r = _get(url)
+        if r.status_code != 200 or not r.content:
+            raise RuntimeError(f'Official source request failed ({r.status_code}).')
+        raw = r.content.decode('utf-8-sig')
+        return dict(date=day.isoformat(), source=source, source_url=url, rows=parse_abc(raw, day))
+    # Weekend GoGo: try the official page first, then the verified mirror if it is blocked.
+    try:
+        r = _get(GOGO)
+        if r.status_code == 200 and r.content:
+            try:
+                rows = parse_gogo(r.content.decode('utf-8-sig'), day)
+                return dict(date=day.isoformat(), source=source, source_url=GOGO, rows=rows)
+            except NotReady:
+                raise
+            except ValueError:
+                pass  # A block page or changed markup: try the mirror before giving up.
+    except requests.RequestException:
+        pass
+    r = _get(GOGO_FALLBACK)
     if r.status_code != 200 or not r.content:
-        raise RuntimeError(f'Official source request failed ({r.status_code}).')
+        raise RuntimeError(f'GoGo source and fallback request failed ({r.status_code}).')
     raw = r.content.decode('utf-8-sig')
-    rows = (parse_abc if source == 'ohaasa' else parse_gogo)(raw, day)
-    return dict(date=day.isoformat(), source=source, source_url=url, rows=rows)
+    rows = parse_gogo_fallback(raw, day)
+    return dict(date=day.isoformat(), source=source, source_url=GOGO_FALLBACK, rows=rows)
