@@ -6,6 +6,8 @@ import requests
 
 HINT_GLOSSARY = {'リゾット': '리소토', '和菓子': '화과자',
                  'ミートローフ': '미트로프', 'コーヒーカップ': '커피 잔'}
+# The weekend mirror drops 色 from color names, so 水色 arrives as 水 and reads as "water".
+COLOR_GLOSSARY = {'水': '하늘색', '水色': '하늘색'}
 
 
 def adapt_source_prompt(prompt, source):
@@ -44,6 +46,8 @@ def validate_translation(data, source):
     for row, original in zip(rows, source['rows']):
         if original.get('item') in HINT_GLOSSARY:
             row['item'] = HINT_GLOSSARY[original['item']]
+        if original.get('color') in COLOR_GLOSSARY:
+            row['color'] = COLOR_GLOSSARY[original['color']]
         if row.get('rank') != original['rank'] or row.get('sign') != original['sign']:
             raise ValueError('Translation changed the ranking or sign.')
         lines = row.get('lines')

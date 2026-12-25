@@ -126,6 +126,15 @@ class Sources(unittest.TestCase):
         self.assertEqual(result['rows'][0]['item'],'리소토')
         self.assertEqual(result['rows'][1]['item'],'리조트')
 
+    def test_mirror_water_color_is_sky_blue(self):
+        source={'source':'gogo','rows':parse_gogo(gogo_fixture(),date(2026,11,7))}
+        source['rows'][0].update(color='水',item='水')
+        source['rows'][1]['color']='水色'
+        data={'rows':[{'rank':i+1,'sign':s,'lines':['좋은 하루예요.','차분히 지내요.'],'item':'물','color':'물'} for i,s in enumerate(SIGNS)]}
+        rows=validate_translation(data,source)['rows']
+        self.assertEqual([r['color'] for r in rows[:3]],['하늘색','하늘색','물'])
+        self.assertEqual(rows[0]['item'],'물')
+
     def test_untranslated_color_and_source_symbols_block_publication(self):
         source={'source':'gogo','rows':parse_gogo(gogo_fixture(),date(2026,11,7))}
         data={'rows':[{'rank':i+1,'sign':s,'lines':['좋은 하루예요.','차분히 지내요.'],'item':'카페','color':'파란색'} for i,s in enumerate(SIGNS)]}
