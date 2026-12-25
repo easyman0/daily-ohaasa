@@ -97,6 +97,41 @@ class Canvas:
         return self.im.resize((W,H),Image.Resampling.LANCZOS)
 
 
+def wrap(value, weight, size, width):
+    """Split at spaces so every piece fits width; None if a single word cannot."""
+    f=font(weight,size)
+    pieces=[]
+    for word in value.split():
+        joined=pieces[-1]+' '+word if pieces else word
+        if pieces and f.getlength(joined)<=width*S:
+            pieces[-1]=joined
+        elif f.getlength(word)<=width*S:
+            pieces.append(word)
+        else:
+            return None
+    return pieces
+
+
+def layout_lines(lines, width=804):
+    """Return (lines, size, spacing) for a horoscope body.
+
+    Text that fits one row per line keeps the approved layout. Otherwise wrap at spaces,
+    using at most five rows so the body stays clear of the lucky hint rows below it.
+    """
+    if all(font('regular',22).getlength(line)<=width*S for line in lines):
+        return lines,31,38
+    tiers=((3,38,31,22),(4,29,25,22),(5,23,20,20))
+    # Prefer keeping each sentence on its own row; run them together only as a last resort.
+    for parts in (lines,[' '.join(lines)]):
+        for max_rows,spacing,largest,smallest in tiers:
+            for size in range(largest,smallest-1,-1):
+                wrapped=[wrap(part,'regular',size,width) for part in parts]
+                if None in wrapped: continue
+                rows=[row for part in wrapped for row in part]
+                if len(rows)<=max_rows: return rows,size,spacing
+    raise ValueError('Horoscope does not fit card; not publishing: '+' '.join(lines))
+
+
 def render_cover(data, dot=True):
     c=Canvas()
     c.text(88,105,label(date.fromisoformat(data['date'])),size=32)
@@ -129,8 +164,9 @@ def render_card(data,page):
         c.text(91,y,f'{row["rank"]:02}','number',43,ACCENT)
         c.text(174,y-1,row['sign'],'bold',44)
         # Keep three lines clear of the two hint rows on weekends.
-        for k,line in enumerate(row['lines']):
-            c.text(174,y+69+k*38,line,size=31,width=804)
+        lines,size,spacing=layout_lines(row['lines'])
+        for k,line in enumerate(lines):
+            c.text(174,y+69+k*spacing,line,size=size,width=804)
         if data['source']=='gogo':
             c.text(174,y+185,'행운의 색',size=24,color=ACCENT)
             c.text(354,y+183,row['color'],size=27,width=624)
