@@ -166,5 +166,8 @@
     "media_id": "18659535691006397",
     "published_at": "2026-12-29T22:07:48.319001+00:00"
   },
-  "story_image": "https://github.com/easyman0/daily-ohaasa/releases/download/daily-2026-12-30/story.jpg"
+  "story_image": "https://github.com/easyman0/daily-ohaasa/releases/download/daily-2026-12-30/story.jpg",
+  "story": {
+    "container": "17961966513290988"
+  }
 }
