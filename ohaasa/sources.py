@@ -20,7 +20,16 @@ class NotReady(ValueError):
     """The official source has not published the target day yet."""
 
 
+# The weekday Asahi TV JSON pauses over the New Year holiday, so the show's GoGo
+# horoscope (usually weekends only) is used for these dates inclusive.
+# From 2027-01-03 the normal weekday/weekend rule applies again.
+GOGO_OVERRIDE_START = date(2026, 12, 30)
+GOGO_OVERRIDE_END = date(2027, 1, 2)
+
+
 def source_for(day):
+    if GOGO_OVERRIDE_START <= day <= GOGO_OVERRIDE_END:
+        return 'gogo'
     return 'gogo' if day.weekday() >= 5 else 'ohaasa'
 
 

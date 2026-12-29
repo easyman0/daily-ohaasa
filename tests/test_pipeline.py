@@ -50,6 +50,16 @@ class Sources(unittest.TestCase):
         self.assertTrue(publish_window(datetime(2026,11,6,22,59,tzinfo=timezone.utc)))
         self.assertFalse(publish_window(datetime(2026,11,6,23,0,tzinfo=timezone.utc)))
 
+    def test_year_end_hiatus_uses_gogo_source(self):
+        self.assertEqual(source_for(date(2026,12,29)),'ohaasa')
+        self.assertEqual(source_for(date(2026,12,30)),'gogo')
+        self.assertEqual(source_for(date(2026,12,31)),'gogo')
+        self.assertEqual(source_for(date(2027,1,1)),'gogo')
+        self.assertEqual(source_for(date(2027,1,2)),'gogo')
+        # The normal weekday/weekend rule resumes after the hiatus.
+        self.assertEqual(source_for(date(2027,1,3)),'gogo')
+        self.assertEqual(source_for(date(2027,1,4)),'ohaasa')
+
     def test_stale_abc(self):
         with self.assertRaises(NotReady): parse_abc(json.dumps(abc_fixture()),date(2026,11,7))
 
