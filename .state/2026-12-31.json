@@ -179,6 +179,7 @@
   },
   "story_image": "https://github.com/easyman0/daily-ohaasa/releases/download/daily-2026-12-31/story.jpg",
   "story": {
-    "container": "17962101831290988"
+    "container": "17962101831290988",
+    "attempted": true
   }
 }
