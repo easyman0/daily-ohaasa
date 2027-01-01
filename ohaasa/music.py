@@ -8,13 +8,13 @@ import imageio_ffmpeg
 
 START_DATE = date(2026, 11, 18)
 TRACKS = (
-    {'audio_id': '1872656819429080', 'title': 'Jingle Bells', 'artist': 'Brent Bourgeois'},
-    {'audio_id': '1872656819429080', 'title': 'Jingle Bells', 'artist': 'Brent Bourgeois'},
-    {'audio_id': '1872656819429080', 'title': 'Jingle Bells', 'artist': 'Brent Bourgeois'},
-    {'audio_id': '1872656819429080', 'title': 'Jingle Bells', 'artist': 'Brent Bourgeois'},
-    {'audio_id': '1872656819429080', 'title': 'Jingle Bells', 'artist': 'Brent Bourgeois'},
-    {'audio_id': '1872656819429080', 'title': 'Jingle Bells', 'artist': 'Brent Bourgeois'},
-    {'audio_id': '1872656819429080', 'title': 'Jingle Bells', 'artist': 'Brent Bourgeois'},
+    {'audio_id': '1368038301525543', 'title': 'New Year', 'artist': 'Sound Gallery by Dmitry Taras'},
+    {'audio_id': '1368038301525543', 'title': 'New Year', 'artist': 'Sound Gallery by Dmitry Taras'},
+    {'audio_id': '1368038301525543', 'title': 'New Year', 'artist': 'Sound Gallery by Dmitry Taras'},
+    {'audio_id': '1368038301525543', 'title': 'New Year', 'artist': 'Sound Gallery by Dmitry Taras'},
+    {'audio_id': '1368038301525543', 'title': 'New Year', 'artist': 'Sound Gallery by Dmitry Taras'},
+    {'audio_id': '1368038301525543', 'title': 'New Year', 'artist': 'Sound Gallery by Dmitry Taras'},
+    {'audio_id': '1368038301525543', 'title': 'New Year', 'artist': 'Sound Gallery by Dmitry Taras'},
 )
 
 
