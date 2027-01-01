@@ -165,5 +165,12 @@
     "status": "published",
     "media_id": "17997258545863605",
     "published_at": "2027-01-01T23:04:45.549324+00:00"
+  },
+  "reel": {
+    "music": {
+      "audio_id": "1368038301525543",
+      "title": "New Year",
+      "artist": "Sound Gallery by Dmitry Taras"
+    }
   }
 }
