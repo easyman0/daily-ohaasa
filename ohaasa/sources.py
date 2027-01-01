@@ -129,12 +129,61 @@ def parse_gogo_fallback(raw, day):
     return validate_rows(sorted(rows, key=lambda r: r['rank']))
 
 
+# One-day substitute for 2027-01-02 only: the show and its mirror had not published today's
+# horoscope, so Mynavi News' 12-sign ranking is used for this date alone.
+MYNAVI_TODAY = date(2027, 1, 2)
+MYNAVI_URL = 'https://news.mynavi.jp/article/20270102-5504039/'
+
+
+def parse_mynavi(pages, day):
+    soup = BeautifulSoup(pages[0], 'html.parser')
+    heading = soup.select_one('h1.articleHeader_title')
+    match = re.search(r'(\d{4})年(\d{1,2})月(\d{1,2})日の運勢', heading.get_text() if heading else '')
+    if not match:
+        raise ValueError('Mynavi date heading missing; markup may have changed.')
+    if date(int(match[1]), int(match[2]), int(match[3])) != day:
+        raise NotReady('Mynavi has not published ' + str(day))
+    rows = []
+    for raw in pages:
+        page = BeautifulSoup(raw, 'html.parser')
+        for entry in page.select('div.article-body h2'):
+            found = re.match(r'<(\d+)位>\s*([^\s（(]+座)', entry.get_text(strip=True))
+            if not found or found[2] not in JP:
+                raise ValueError('Unknown Mynavi ranking entry.')
+            block = entry.find_next_sibling('ul')
+            if not block:
+                raise ValueError('Mynavi detail missing.')
+            body = color = item = ''
+            for li in block.select('li'):
+                text = li.get_text(' ', strip=True)
+                if text.startswith('総合運'):
+                    body = re.sub(r'^総合運[：:]\s*[☆★\s]*', '', text).strip()
+                elif text.startswith('ラッキーカラー'):
+                    color = re.split(r'[：:]', text, 1)[1].strip()
+                elif text.startswith('ラッキーアイテム'):
+                    item = re.split(r'[：:]', text, 1)[1].strip()
+            if not body or not color or not item:
+                raise ValueError('Mynavi horoscope or lucky hints missing.')
+            rows.append(dict(rank=int(found[1]), sign=SIGNS[JP.index(found[2])],
+                             body=body, color=color, item=item))
+    return validate_rows(sorted(rows, key=lambda r: r['rank']))
+
+
 def _get(url):
     return requests.get(url, timeout=(15, 45), headers={'User-Agent':'daily-ohaasa/1.0', 'Cache-Control':'no-cache'})
 
 
 def fetch(day, source=None):
     source = source or source_for(day)
+    if day == MYNAVI_TODAY:
+        pages = []
+        for url in (MYNAVI_URL, MYNAVI_URL + '2'):
+            r = _get(url)
+            if r.status_code != 200 or not r.content:
+                raise RuntimeError(f'Mynavi source request failed ({r.status_code}).')
+            pages.append(r.content.decode('utf-8-sig'))
+        return dict(date=day.isoformat(), source=source, source_url=MYNAVI_URL,
+                    rows=parse_mynavi(pages, day))
     if source == 'ohaasa':
         url = ABC
         r = _get(url)
